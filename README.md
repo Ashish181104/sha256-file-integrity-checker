@@ -1,3 +1,5 @@
+<p align="center"><img src="docs/banner.png" alt="SHA-256 File-Integrity Checker" width="100%"></p>
+
 # SHA-256 File-Integrity Checker in Verilog
 
 ![Verilog-2005](https://img.shields.io/badge/HDL-Verilog--2005-1e7a72)
@@ -59,29 +61,7 @@ or `match = 0` (file modified).
 
 ## Architecture
 
-```mermaid
-flowchart LR
-    SRC["AXI4-Stream bytes<br/>tdata / tvalid / tlast"] --> FIC["file_input_controller<br/>1 byte per clock"]
-    FIC --> PAD["sha256_padding_engine<br/>0x80, zeros, 64-bit length"]
-    PAD -->|32-bit words| MB[("message_buffer<br/>2 x 512-bit ping-pong")]
-    PAD -->|commit| BC["block_controller<br/>full / free per half"]
-    BC -->|blk_avail / release| CORE
-    MB -->|1 word per clock| CORE
-    subgraph CORE["sha256_core: 68 clocks per block"]
-        RC["round_controller<br/>FSM + counter t"]
-        ROM["constants_rom<br/>K[0..63]"]
-        MS["message_schedule<br/>W[t], 16-word ring"]
-        RF["round_function<br/>Sigma, Ch, Maj"]
-        CS["compression_state<br/>a..h, p = h+K+W"]
-        FA["final_accumulator<br/>H0..H7 = digest"]
-    end
-    CORE -->|digest 256 bits| CMP["digest_comparator<br/>XOR + OR, 1 clock"]
-    REF["ref_digest"] --> CMP
-    CORE -->|msg_final| ST["status_controller<br/>IDLE BUSY CMP DONE"]
-    ST -->|compare| CMP
-    CMP --> OUT["match"]
-    ST --> OUT2["done / busy / error"]
-```
+![Block diagram: how data flows through the design](docs/block_diagram.png)
 
 | # | Module | Role |
 |---|---|---|
@@ -102,23 +82,7 @@ flowchart LR
 
 ### 68 clock cycles per block
 
-```mermaid
-stateDiagram-v2
-    direction LR
-    [*] --> IDLE
-    IDLE --> P0: blk_avail
-    P0 --> P1: read M[0]
-    P1 --> P2: read M[1], K[0]
-    P2 --> RND: a..h = H, p = H7+K0+W0
-    RND --> RND: t < 63 (one round per clock)
-    RND --> UPD: t = 63
-    UPD --> P0: next block waiting
-    UPD --> IDLE: no block waiting
-```
-
-| Phase | P0 | P1 | P2 | RND | UPD | Total |
-|---|:-:|:-:|:-:|:-:|:-:|:-:|
-| Clock cycles | 1 | 1 | 1 | 64 | 1 | **68** |
+![Control: status controller and round controller state machines](docs/state_machines.png)
 
 `3 (prefetch: the buffer and ROM have a 1-cycle read latency) + 64 (one round per clock) + 1 (H ← H + a..h) = 68`.
 After the last block, start → done ≈ **68·N + 69** cycles (N = number of 512-bit blocks).
@@ -414,6 +378,7 @@ synth/yosys/    synthesis template and reports
 sim/            regression logs (evidence)
 docs/           architecture, verification, synthesis, guides, FAQ
 docs/vivado/    original Vivado schematic and xsim screenshots (view_*.png: result-signal view)
+docs/*.png      banner, block diagram, state machines
 docs/schematics/ Yosys-generated RTL schematics of selected modules
 examples/       hello.txt
 ```
