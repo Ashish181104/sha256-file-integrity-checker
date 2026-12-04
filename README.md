@@ -13,6 +13,11 @@ block**), compares the 256-bit digest with a reference digest in one fixed
 cycle, and reports a one-cycle `done` pulse with `match = 1` (file unchanged)
 or `match = 0` (file modified).
 
+<p align="center">
+  <img src="docs/vivado/view_03_spec256_done_match1_3.2-4.4us.png" alt="Vivado xsim: done pulse with match = 1" width="900">
+  <br><sub>AMD Vivado xsim: the 256-byte file finishes, <code>done</code> pulses for one cycle and <code>match = 1</code>; the next file starts.</sub>
+</p>
+
 **Author:** Ashish Kumar Kashyap
 **Problem statement:** RTL RUSH 2026, Problem 01 (Cryptographic Hardware): *Design and Verification of a SHA-256 File-Integrity Checker in Verilog HDL*
 **Languages:** Verilog-2001/2005 for RTL and testbenches (no SystemVerilog), Python 3 for test vectors and independent checking
@@ -26,7 +31,7 @@ or `match = 0` (file modified).
 2. [Architecture](#architecture)
 3. [How a file of any size is handled](#how-a-file-of-any-size-is-handled)
 4. [Interface](#interface)
-5. [Waveforms and schematics](#waveforms-and-schematics)
+5. [Simulation results (Vivado xsim)](#simulation-results-vivado-xsim)
 6. [Quick start](#quick-start)
 7. [Check your own file (with a tampered copy)](#check-your-own-file-with-a-tampered-copy)
 8. [Verification](#verification)
@@ -54,7 +59,29 @@ or `match = 0` (file modified).
 
 ## Architecture
 
-![Block diagram](docs/images/block_diagram.svg)
+```mermaid
+flowchart LR
+    SRC["AXI4-Stream bytes<br/>tdata / tvalid / tlast"] --> FIC["file_input_controller<br/>1 byte per clock"]
+    FIC --> PAD["sha256_padding_engine<br/>0x80, zeros, 64-bit length"]
+    PAD -->|32-bit words| MB[("message_buffer<br/>2 x 512-bit ping-pong")]
+    PAD -->|commit| BC["block_controller<br/>full / free per half"]
+    BC -->|blk_avail / release| CORE
+    MB -->|1 word per clock| CORE
+    subgraph CORE["sha256_core: 68 clocks per block"]
+        RC["round_controller<br/>FSM + counter t"]
+        ROM["constants_rom<br/>K[0..63]"]
+        MS["message_schedule<br/>W[t], 16-word ring"]
+        RF["round_function<br/>Sigma, Ch, Maj"]
+        CS["compression_state<br/>a..h, p = h+K+W"]
+        FA["final_accumulator<br/>H0..H7 = digest"]
+    end
+    CORE -->|digest 256 bits| CMP["digest_comparator<br/>XOR + OR, 1 clock"]
+    REF["ref_digest"] --> CMP
+    CORE -->|msg_final| ST["status_controller<br/>IDLE BUSY CMP DONE"]
+    ST -->|compare| CMP
+    CMP --> OUT["match"]
+    ST --> OUT2["done / busy / error"]
+```
 
 | # | Module | Role |
 |---|---|---|
@@ -75,7 +102,23 @@ or `match = 0` (file modified).
 
 ### 68 clock cycles per block
 
-![Core FSM](docs/images/core_fsm.svg)
+```mermaid
+stateDiagram-v2
+    direction LR
+    [*] --> IDLE
+    IDLE --> P0: blk_avail
+    P0 --> P1: read M[0]
+    P1 --> P2: read M[1], K[0]
+    P2 --> RND: a..h = H, p = H7+K0+W0
+    RND --> RND: t < 63 (one round per clock)
+    RND --> UPD: t = 63
+    UPD --> P0: next block waiting
+    UPD --> IDLE: no block waiting
+```
+
+| Phase | P0 | P1 | P2 | RND | UPD | Total |
+|---|:-:|:-:|:-:|:-:|:-:|:-:|
+| Clock cycles | 1 | 1 | 1 | 64 | 1 | **68** |
 
 `3 (prefetch: the buffer and ROM have a 1-cycle read latency) + 64 (one round per clock) + 1 (H ← H + a..h) = 68`.
 After the last block, start → done ≈ **68·N + 69** cycles (N = number of 512-bit blocks).
@@ -107,7 +150,13 @@ More detail: [`docs/architecture.md`](docs/architecture.md).
 
 $$k = (55 - L) \bmod 64 \ \text{zero bytes}, \qquad N = \left\lfloor \frac{L+8}{64} \right\rfloor + 1 \ \text{blocks}$$
 
-![Padding of hello.txt](docs/images/padding_hello.svg)
+Example: `hello.txt` = `hello world` (11 bytes) becomes exactly one 64-byte block:
+
+| Words | Bytes | Meaning |
+|---|---|---|
+| W0 – W2 | `68656c6c 6f20776f 726c64`**`80`** | "hello world" + the `0x80` end marker |
+| W3 – W13 | `00000000` × 11 | 44 zero bytes |
+| W14 – W15 | `00000000 00000058` | length = 11 × 8 = **88 bits** = `0x58` |
 
 | Limit | Value |
 |---|---|
@@ -115,7 +164,19 @@ $$k = (55 - L) \bmod 64 \ \text{zero bytes}, \qquad N = \left\lfloor \frac{L+8}{
 | Largest file | 2³² − 1 bytes with `LEN_W = 32` (parameter, up to 60); longer files set `error[1]` |
 | Time | grows linearly, ≈ 68·N + 69 cycles |
 
-![Latency](docs/images/latency.svg)
+Measured start-to-done latency (simulation logs in `sim/`, no input gaps):
+
+| File size | Blocks N | Cycles | 68·N + 69 |
+|---:|:-:|---:|---:|
+| 0 B (empty) | 1 | 138 | 137 |
+| 3 B ("abc") | 1 | 135 | 137 |
+| 55 B | 1 | 136 | 137 |
+| 56 B | 2 | 205 | 205 |
+| 64 B | 2 | 205 | 205 |
+| 128 B | 3 | 271 | 273 |
+| 256 B | 5 | 409 | 409 |
+| 1024 B | 17 | 1224 | 1225 |
+| 4095 B | 65 | 4487 | 4489 |
 
 ---
 
@@ -143,29 +204,104 @@ Parameters: `PRECOMPUTE` (0/1), `NBANKS`/`BANK_W`, `BUF_RAM_STYLE` and `ROM_STYL
 
 ---
 
-## Waveforms and schematics
+## Simulation results (Vivado xsim)
 
-All waveforms in this repository are original AMD Vivado screenshots.
+All waveforms below are original AMD Vivado xsim screenshots. The run uses
+[`tb/tb_sha256_view.v`](tb/tb_sha256_view.v), which runs the unchanged system testbench and
+shows only the result signals. Two files are checked back to back:
+
+| # | File | Content | Reference digest | Expected |
+|:-:|---|---|---|:-:|
+| 1 | `spec_256` | 256 bytes `00 01 02 … ff` | `40aff2e9d2d8922e…bf944880` | match |
+| 2 | `spec_256_tampered` | same file, byte 100 flipped (`0x64` → `0x65`) | same reference | **mismatch** |
+
+`test_name` is shown in hex (`737065635f323536` = "spec_256"); set its radix to ASCII to read the name.
+`file_bytes = 0x100` = 256 bytes, clock period 10 ns.
+
+### 1. Start and first block (0 – 1.4 µs)
+
+![Start and block 1](docs/vivado/view_01_spec256_start_block1_0-1.4us.png)
+
+`start` is accepted, `busy` goes high and `digest` holds the initial value
+`6a09e667 bb67ae85 …` (the SHA-256 IV). After the first 64 bytes are hashed (≈ 1.38 µs) it
+changes to `fc99a2df…`.
+
+### 2. Last byte of the file (2.1 – 3.3 µs)
+
+![Blocks 2 and 3, last byte](docs/vivado/view_02_spec256_blocks2-3_last_byte_2.1-3.3us.png)
+
+The chaining value moves on block by block (`593253ad…` → `2bed68b9…`). `last_byte` pulses at
+≈ 2.72 µs when byte 255 (with `tlast`) is accepted; the hardware then appends the padding block
+by itself.
+
+### 3. Result for the original file: `match = 1` (3.2 – 4.4 µs)
+
+![Done with match = 1](docs/vivado/view_03_spec256_done_match1_3.2-4.4us.png)
+
+After block 5 the digest becomes `40aff2e9…`, equal to `ref_digest`. `done` pulses for exactly
+one cycle (≈ 4.13 µs) with **`match = 1`**. The held results update: `result_no = 1`,
+`result_match = 1`, `result_digest = 40aff2e9…`, `match_history = 0001`, `files_matched = 1`.
+The next `start` follows immediately.
+
+### 4. Tampered copy starts (4.6 – 5.8 µs)
+
+![Tampered copy, block 1](docs/vivado/view_04_tampered_start_block1_4.6-5.8us.png)
+
+`test_name` now reads "spec_256_tampered". The digest restarts at the IV and after block 1 is
+again `fc99a2df…`: byte 100 lies in block 2, so block 1 is identical.
+
+### 5. The digests diverge (5.8 – 6.9 µs)
+
+![Digest diverges](docs/vivado/view_05_tampered_digest_diverges_5.8-6.9us.png)
+
+After block 2 the tampered file gives `00e481a5…` instead of `593253ad…`: one flipped bit
+changes the whole chaining value (avalanche effect). `last_byte` pulses at ≈ 6.84 µs.
+
+### 6. Result for the tampered copy: `match = 0` (7.1 – 8.3 µs)
+
+![Done with match = 0](docs/vivado/view_06_tampered_done_match0_7.1-8.3us.png)
+
+The digest steps through `aecc3b2e…` and `fd972f49…` to the final value; `done` pulses at
+≈ 8.25 µs with **`match = 0`**, and `result_match` falls from 1 to 0: the modification is detected.
+
+### Summary of the run
+
+| Block | H after block, original | H after block, tampered |
+|:-:|---|---|
+| start (IV) | `6a09e667…` | `6a09e667…` |
+| 1 | `fc99a2df…` | `fc99a2df…` |
+| 2 | `593253ad…` | `00e481a5…` |
+| 3 | `2bed68b9…` | `aecc3b2e…` |
+| 4 | `b3faf2c3…` | `fd972f49…` |
+| 5 (padding) | **`40aff2e9…`** = reference → `match = 1` | different → **`match = 0`** |
+
+| | Original | Tampered |
+|---|:-:|:-:|
+| `done` | ≈ 4.13 µs | ≈ 8.25 µs |
+| `match` | **1** | **0** |
+| `error` | 000 | 000 |
+| Latency | 409 cycles | 408 cycles |
+
+<details>
+<summary>Full system-testbench view (all testbench variables) and the elaborated RTL schematic</summary>
 
 **Elaborated RTL schematic** of `sha256_file_integrity_top` (7 cells, 533 I/O ports):
 
 ![Vivado RTL schematic](docs/vivado/vivado_rtl_schematic_top.png)
 
-**Vivado xsim**, system testbench, 256-byte file (bytes `00..ff`) followed by the same file with byte 100 flipped:
+Same run with every testbench variable in the wave window:
 
 | Window | Screenshot | What to look at |
 |---|---|---|
-| 0–1.6 µs | [xsim_01](docs/vivado/xsim_01_start_and_block1_0-1.6us.png) | `start`, bytes streaming, `digest` changes from the IV `6a09e667…` to `fc99a2df…` after block 1 |
+| 0–1.6 µs | [xsim_01](docs/vivado/xsim_01_start_and_block1_0-1.6us.png) | `start`, bytes streaming, `digest` IV → `fc99a2df…` after block 1 |
 | 1.5–3.0 µs | [xsim_02](docs/vivado/xsim_02_blocks2-4_tlast_1.5-3.0us.png) | `tready` dip (back-pressure), `tlast` on byte `ff`, H after blocks 2–4 |
-| 2.9–4.5 µs | [xsim_03](docs/vivado/xsim_03_done_match1_2.9-4.5us.png) | one-cycle `done` with **`match = 1`**, next file starts |
+| 2.9–4.5 µs | [xsim_03](docs/vivado/xsim_03_done_match1_2.9-4.5us.png) | one-cycle `done` with `match = 1`, next file starts |
 | 3.8–5.4 µs | [xsim_04](docs/vivado/xsim_04_tampered_start_3.8-5.4us.png) | tampered copy streaming in, H restarts at the IV |
-| 6.7–8.3 µs | [xsim_05](docs/vivado/xsim_05_tampered_done_match0_6.7-8.3us.png) | `done` with **`match = 0`**: the 1-bit change is detected |
+| 6.7–8.3 µs | [xsim_05](docs/vivado/xsim_05_tampered_done_match0_6.7-8.3us.png) | `done` with `match = 0` |
 
-![Vivado xsim: done with match = 1](docs/vivado/xsim_03_done_match1_2.9-4.5us.png)
+</details>
 
-![Vivado xsim: tampered copy, done with match = 0](docs/vivado/xsim_05_tampered_done_match0_6.7-8.3us.png)
-
-Real gate-level views of individual modules generated by Yosys are in
+Gate-level views of individual modules generated by Yosys are in
 [`docs/schematics/`](docs/schematics/). How to read every signal: [`docs/waveforms.md`](docs/waveforms.md).
 
 ---
@@ -277,8 +413,7 @@ constraints/    design.xdc (clock only, out-of-context)
 synth/yosys/    synthesis template and reports
 sim/            regression logs (evidence)
 docs/           architecture, verification, synthesis, guides, FAQ
-docs/vivado/    original Vivado schematic and xsim screenshots
-docs/images/    block diagram, core FSM (illustrative), expected padding layout, latency chart
+docs/vivado/    original Vivado schematic and xsim screenshots (view_*.png: result-signal view)
 docs/schematics/ Yosys-generated RTL schematics of selected modules
 examples/       hello.txt
 ```
