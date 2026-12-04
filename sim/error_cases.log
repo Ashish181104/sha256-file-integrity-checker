@@ -1,0 +1,4 @@
+abc + protocol errors: digest=ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad match=1 error=101
+empty file: digest=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 match=1 error=000
+ALL ERROR-CASE TESTS PASSED
+tb/tb_sha256_error_cases.v:86: $finish called at 2865000 (1ps)

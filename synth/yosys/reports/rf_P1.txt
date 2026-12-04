@@ -1,0 +1,18 @@
+
+5. Printing statistics.
+
+=== sha256_round_function ===
+
+   Number of wires:                 29
+   Number of wire bits:            928
+   Number of public wires:          19
+   Number of public wire bits:     608
+   Number of memories:               0
+   Number of memory bits:            0
+   Number of processes:              0
+   Number of cells:                 18
+     $add                            5
+     $and                            5
+     $not                            1
+     $xor                            7
+

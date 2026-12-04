@@ -1,0 +1,279 @@
+
+19. Printing statistics.
+
+=== $paramod$7e2588b8c4b5300f07698fbc6240e0e489e8cdd2\block_controller ===
+
+   Number of wires:                 22
+   Number of wire bits:             24
+   Number of public wires:          18
+   Number of public wire bits:      20
+   Number of memories:               0
+   Number of memory bits:            0
+   Number of processes:              0
+   Number of cells:                 17
+     FDRE                            6
+     LUT2                            1
+     LUT3                            6
+     LUT4                            2
+     LUT5                            2
+
+=== $paramod$b301d7a568cf5982cd4cf63aa49275778a647431\message_buffer ===
+
+   Number of wires:                 10
+   Number of wire bits:            147
+   Number of public wires:           8
+   Number of public wire bits:     109
+   Number of memories:               0
+   Number of memory bits:            0
+   Number of processes:              0
+   Number of cells:                 38
+     FDRE                           32
+     RAM32M                          6
+
+=== $paramod$cb6cbfa0303ec2f3c11201a385e61ce64e018960\sha256_constants_rom ===
+
+   Number of wires:                  7
+   Number of wire bits:            136
+   Number of public wires:           6
+   Number of public wire bits:     104
+   Number of memories:               0
+   Number of memory bits:            0
+   Number of processes:              0
+   Number of cells:                 64
+     FDRE                           32
+     LUT6                           32
+
+=== $paramod$fa038bd446659d8c306efbb41e454d31cdbe49eb\sha256_core ===
+
+   Number of wires:                 38
+   Number of wire bits:            806
+   Number of public wires:          38
+   Number of public wire bits:     806
+   Number of memories:               0
+   Number of memory bits:            0
+   Number of processes:              0
+   Number of cells:                  6
+     $paramod$cb6cbfa0303ec2f3c11201a385e61ce64e018960\sha256_constants_rom      1
+     $paramod\sha256_round_function\PRECOMPUTE=32'00000000000000000000000000000000      1
+     sha256_compression_state        1
+     sha256_final_accumulator        1
+     sha256_message_schedule         1
+     sha256_round_controller         1
+
+=== $paramod\sha256_padding_engine\LEN_W=s32'00000000000000000000000000100000 ===
+
+   Number of wires:                 62
+   Number of wire bits:            403
+   Number of public wires:          25
+   Number of public wire bits:     175
+   Number of memories:               0
+   Number of memory bits:            0
+   Number of processes:              0
+   Number of cells:                178
+     CARRY4                         10
+     FDRE                          104
+     INV                             2
+     LUT2                           15
+     LUT3                           15
+     LUT4                            5
+     LUT5                            3
+     LUT6                           20
+     MUXF7                           3
+     MUXF8                           1
+
+=== $paramod\sha256_round_function\PRECOMPUTE=32'00000000000000000000000000000000 ===
+
+   Number of wires:                115
+   Number of wire bits:           1113
+   Number of public wires:          14
+   Number of public wire bits:     448
+   Number of memories:               0
+   Number of memory bits:            0
+   Number of processes:              0
+   Number of cells:                398
+     CARRY4                         24
+     LUT2                           64
+     LUT3                          153
+     LUT4                            1
+     LUT5                           32
+     LUT6                          124
+
+=== digest_comparator ===
+
+   Number of wires:                302
+   Number of wire bits:           1130
+   Number of public wires:           8
+   Number of public wire bits:     773
+   Number of memories:               0
+   Number of memory bits:            0
+   Number of processes:              0
+   Number of cells:                614
+     FDRE                          257
+     LUT2                            1
+     LUT6                          137
+     MUXF7                         146
+     MUXF8                          73
+
+=== file_input_controller ===
+
+   Number of wires:                 18
+   Number of wire bits:             32
+   Number of public wires:          17
+   Number of public wire bits:      31
+   Number of memories:               0
+   Number of memory bits:            0
+   Number of processes:              0
+   Number of cells:                  7
+     FDRE                            1
+     LUT2                            1
+     LUT4                            3
+     LUT5                            2
+
+=== sha256_compression_state ===
+
+   Number of wires:                249
+   Number of wire bits:           1093
+   Number of public wires:          20
+   Number of public wire bits:     771
+   Number of memories:               0
+   Number of memory bits:            0
+   Number of processes:              0
+   Number of cells:                648
+     CARRY4                          8
+     FDRE                          320
+     LUT2                            1
+     LUT3                           32
+     LUT4                           31
+     LUT5                          256
+
+=== sha256_file_integrity_top ===
+
+   Number of wires:                 59
+   Number of wire bits:           1172
+   Number of public wires:          44
+   Number of public wire bits:     638
+   Number of memories:               0
+   Number of memory bits:            0
+   Number of processes:              0
+   Number of cells:                541
+     $paramod$7e2588b8c4b5300f07698fbc6240e0e489e8cdd2\block_controller      1
+     $paramod$b301d7a568cf5982cd4cf63aa49275778a647431\message_buffer      1
+     $paramod$fa038bd446659d8c306efbb41e454d31cdbe49eb\sha256_core      1
+     $paramod\sha256_padding_engine\LEN_W=s32'00000000000000000000000000100000      1
+     BUFG                            1
+     IBUF                          270
+     OBUF                          263
+     digest_comparator               1
+     file_input_controller           1
+     status_controller               1
+
+=== sha256_final_accumulator ===
+
+   Number of wires:                 37
+   Number of wire bits:           1539
+   Number of public wires:          13
+   Number of public wire bits:     771
+   Number of memories:               0
+   Number of memory bits:            0
+   Number of processes:              0
+   Number of cells:                576
+     CARRY4                         64
+     FDRE                          120
+     FDSE                          136
+     LUT2                          256
+
+=== sha256_message_schedule ===
+
+   Number of wires:                 73
+   Number of wire bits:            573
+   Number of public wires:          16
+   Number of public wire bits:     335
+   Number of memories:               0
+   Number of memory bits:            0
+   Number of processes:              0
+   Number of cells:                284
+     CARRY4                          8
+     FDRE                           64
+     LUT2                            3
+     LUT3                           91
+     LUT4                           21
+     LUT5                           44
+     LUT6                           34
+     MUXF7                           2
+     MUXF8                           1
+     RAM32M                         16
+
+=== sha256_round_controller ===
+
+   Number of wires:                 45
+   Number of wire bits:            147
+   Number of public wires:          26
+   Number of public wire bits:      60
+   Number of memories:               0
+   Number of memory bits:            0
+   Number of processes:              0
+   Number of cells:                 48
+     CARRY4                          6
+     FDRE                           10
+     INV                             3
+     LUT2                           13
+     LUT3                            8
+     LUT4                            4
+     LUT6                            4
+
+=== status_controller ===
+
+   Number of wires:                 16
+   Number of wire bits:             19
+   Number of public wires:          12
+   Number of public wire bits:      15
+   Number of memories:               0
+   Number of memory bits:            0
+   Number of processes:              0
+   Number of cells:                 13
+     FDRE                            5
+     LUT2                            3
+     LUT3                            3
+     LUT4                            2
+
+=== design hierarchy ===
+
+   sha256_file_integrity_top         1
+     $paramod$7e2588b8c4b5300f07698fbc6240e0e489e8cdd2\block_controller      1
+     $paramod$b301d7a568cf5982cd4cf63aa49275778a647431\message_buffer      1
+     $paramod$fa038bd446659d8c306efbb41e454d31cdbe49eb\sha256_core      1
+       $paramod$cb6cbfa0303ec2f3c11201a385e61ce64e018960\sha256_constants_rom      1
+       $paramod\sha256_round_function\PRECOMPUTE=32'00000000000000000000000000000000      1
+       sha256_compression_state      1
+       sha256_final_accumulator      1
+       sha256_message_schedule       1
+       sha256_round_controller       1
+     $paramod\sha256_padding_engine\LEN_W=s32'00000000000000000000000000100000      1
+     digest_comparator               1
+     file_input_controller           1
+     status_controller               1
+
+   Number of wires:               1053
+   Number of wire bits:           8334
+   Number of public wires:         265
+   Number of public wire bits:    5056
+   Number of memories:               0
+   Number of memory bits:            0
+   Number of processes:              0
+   Number of cells:               3419
+     BUFG                            1
+     CARRY4                        120
+     FDRE                          951
+     FDSE                          136
+     IBUF                          270
+     INV                             5
+     LUT2                          358
+     LUT3                          308
+     LUT4                           69
+     LUT5                          339
+     LUT6                          351
+     MUXF7                         151
+     MUXF8                          75
+     OBUF                          263
+     RAM32M                         22
+

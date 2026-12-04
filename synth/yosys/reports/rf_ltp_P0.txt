@@ -1,0 +1,11 @@
+6. Executing LTP pass (find longest path).
+
+Longest topological path in sha256_round_function (length=7):
+    0: \e [31]
+    1: $xor$../../../rtl/sha256_round_function.v:32$21_Y [0] (via $xor$../../../rtl/sha256_round_function.v:32$21)
+    2: \bsig1 [0] (via $xor$../../../rtl/sha256_round_function.v:32$22)
+    3: $add$../../../rtl/sha256_round_function.v:41$35_Y [0] (via $add$../../../rtl/sha256_round_function.v:41$35)
+    4: $add$../../../rtl/sha256_round_function.v:41$36_Y [0] (via $add$../../../rtl/sha256_round_function.v:41$36)
+    5: $add$../../../rtl/sha256_round_function.v:41$37_Y [0] (via $add$../../../rtl/sha256_round_function.v:41$37)
+    6: \t1 [0] (via $add$../../../rtl/sha256_round_function.v:41$38)
+    7: \e_new [0] (via $add$../../../rtl/sha256_round_function.v:48$34)

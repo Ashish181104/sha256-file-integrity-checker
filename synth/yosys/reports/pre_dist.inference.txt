@@ -1,0 +1,4 @@
+found attribute 'ram_style = distributed' on memory sha256_file_integrity_top.u_core.u_sched.ring, forced mapping to distributed RAM
+found attribute 'ram_style = distributed' on memory sha256_file_integrity_top.u_mbuf.g_lutram.mem, forced mapping to distributed RAM
+mapping memory sha256_file_integrity_top.u_core.u_sched.ring via $__XILINX_LUTRAM_QP_
+mapping memory sha256_file_integrity_top.u_mbuf.g_lutram.mem via $__XILINX_LUTRAM_SDP_

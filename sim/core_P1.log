@@ -1,0 +1,3 @@
+CORE SUMMARY tests=39 errors=0
+ALL CORE TESTS PASSED
+tb/tb_sha256_core.v:91: $finish called at 164615000 (1ps)

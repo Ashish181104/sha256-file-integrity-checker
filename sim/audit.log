@@ -1,0 +1,51 @@
+python3 scripts/audit.py
+PASS all 64 round constants K match cube roots of the first 64 primes
+PASS initial hash value H(0) matches square roots of the first 8 primes
+PASS no SystemVerilog keywords in rtl/ or tb/
+PASS no .sv files in the project
+PASS block_controller.v: `default_nettype none
+PASS block_controller.v: no # delays
+PASS block_controller.v: no simulation system tasks
+PASS digest_comparator.v: `default_nettype none
+PASS digest_comparator.v: no # delays
+PASS digest_comparator.v: no simulation system tasks
+PASS file_input_controller.v: `default_nettype none
+PASS file_input_controller.v: no # delays
+PASS file_input_controller.v: no simulation system tasks
+PASS message_buffer.v: `default_nettype none
+PASS message_buffer.v: no # delays
+PASS message_buffer.v: no simulation system tasks
+PASS sha256_compression_state.v: `default_nettype none
+PASS sha256_compression_state.v: no # delays
+PASS sha256_compression_state.v: no simulation system tasks
+PASS sha256_constants_rom.v: `default_nettype none
+PASS sha256_constants_rom.v: no # delays
+PASS sha256_constants_rom.v: no simulation system tasks
+PASS sha256_core.v: `default_nettype none
+PASS sha256_core.v: no # delays
+PASS sha256_core.v: no simulation system tasks
+PASS sha256_file_integrity_top.v: `default_nettype none
+PASS sha256_file_integrity_top.v: no # delays
+PASS sha256_file_integrity_top.v: no simulation system tasks
+PASS sha256_final_accumulator.v: `default_nettype none
+PASS sha256_final_accumulator.v: no # delays
+PASS sha256_final_accumulator.v: no simulation system tasks
+PASS sha256_message_schedule.v: `default_nettype none
+PASS sha256_message_schedule.v: no # delays
+PASS sha256_message_schedule.v: no simulation system tasks
+PASS sha256_padding_engine.v: `default_nettype none
+PASS sha256_padding_engine.v: no # delays
+PASS sha256_padding_engine.v: no simulation system tasks
+PASS sha256_round_controller.v: `default_nettype none
+PASS sha256_round_controller.v: no # delays
+PASS sha256_round_controller.v: no simulation system tasks
+PASS sha256_round_function.v: `default_nettype none
+PASS sha256_round_function.v: no # delays
+PASS sha256_round_function.v: no simulation system tasks
+PASS status_controller.v: `default_nettype none
+PASS status_controller.v: no # delays
+PASS status_controller.v: no simulation system tasks
+PASS verilator -Wall (Verilog-2005) lint clean, incl. BLKSEQ/latch/width checks
+PASS yosys: no latches, no combinational loops, no multiple drivers
+
+audit: 0 failure(s)

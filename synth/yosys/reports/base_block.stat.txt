@@ -1,0 +1,31 @@
+
+19. Printing statistics.
+
+=== sha256_file_integrity_top ===
+
+   Number of wires:               1190
+   Number of wire bits:           7880
+   Number of public wires:         248
+   Number of public wire bits:    4916
+   Number of memories:               0
+   Number of memory bits:            0
+   Number of processes:              0
+   Number of cells:               3261
+     BUFG                            1
+     CARRY4                        112
+     FDRE                          859
+     FDSE                          136
+     IBUF                          270
+     INV                             5
+     LUT1                            1
+     LUT2                          364
+     LUT3                          153
+     LUT4                           19
+     LUT5                          422
+     LUT6                          341
+     MUXF7                         218
+     MUXF8                          79
+     OBUF                          263
+     RAM32M                         16
+     RAMB18E1                        2
+

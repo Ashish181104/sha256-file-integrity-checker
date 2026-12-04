@@ -1,0 +1,3 @@
+PADDING SUMMARY tests=40 errors=0
+ALL PADDING TESTS PASSED
+tb/tb_sha256_padding.v:109: $finish called at 224395000 (1ps)

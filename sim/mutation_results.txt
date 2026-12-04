@@ -1,0 +1,15 @@
+id   mutation                     killed  evidence
+M1   sigma0 uses SHR4             YES     pass 1/40
+M2   length field in bytes        YES     pass 3/40
+M3   e' = d + T2                  YES     pass 1/40
+M4   IV never loaded              YES     pass 0/40
+M5   done two cycles wide         YES     pass 1/40; monitors A01,A03,A05
+M6   comparator stuck at 1        YES     pass 39/40
+M7   no stall after commit        YES     pass 40/40; monitors A12
+M8   TREADY while idle            YES     pass 40/40; monitors A07
+M9   bank released early          YES     timeout
+M10  skips P0 prefetch            YES     timeout
+M11  match not cleared at start   YES     pass 40/40; monitors A15
+M12  wrong ring tap               YES     pass 1/40
+
+12/12 mutants killed

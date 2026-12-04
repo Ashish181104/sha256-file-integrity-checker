@@ -1,0 +1,8 @@
+found attribute 'ram_style = block' on memory $paramod$c6e2003680f29fb26973d79b01e22424a2ec6caf\message_buffer.g_bram.mem, forced mapping to block RAM
+found attribute 'ram_style = distributed' on memory $paramod$b301d7a568cf5982cd4cf63aa49275778a647431\message_buffer.g_lutram.mem, forced mapping to distributed RAM
+found attribute 'ram_style = distributed' on memory sha256_message_schedule.ring, forced mapping to distributed RAM
+found attribute 'rom_style = block' on memory $paramod\sha256_constants_rom\ROM_STYLE=t40'0110001001101100011011110110001101101011.g_bram.rom, forced mapping to block RAM
+mapping memory $paramod$b301d7a568cf5982cd4cf63aa49275778a647431\message_buffer.g_lutram.mem via $__XILINX_LUTRAM_SDP_
+mapping memory $paramod$c6e2003680f29fb26973d79b01e22424a2ec6caf\message_buffer.g_bram.mem via $__XILINX_BLOCKRAM_SDP_
+mapping memory $paramod\sha256_constants_rom\ROM_STYLE=t40'0110001001101100011011110110001101101011.g_bram.rom via $__XILINX_BLOCKRAM_SDP_
+mapping memory sha256_message_schedule.ring via $__XILINX_LUTRAM_QP_

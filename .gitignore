@@ -1,0 +1,13 @@
+build/
+*.vvp
+*.vcd
+*.fst
+*.jou
+*.str
+.Xil/
+xsim.dir/
+tb/cocotb/sim_build/
+tb/cocotb/results.xml
+__pycache__/
+*.pyc
+vectors/

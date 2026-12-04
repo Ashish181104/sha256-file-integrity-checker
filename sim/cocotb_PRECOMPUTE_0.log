@@ -1,0 +1,51 @@
+rm -f results.xml
+mkdir -p sim_build
+/usr/bin/iverilog -o sim_build/sim.vvp -s sha256_file_integrity_top -g2012 -P sha256_file_integrity_top.PRECOMPUTE=0 -P sha256_file_integrity_top.BUF_RAM_STYLE=\"distributed\" -P sha256_file_integrity_top.ROM_STYLE=\"distributed\" -P sha256_file_integrity_top.LEN_W=32 -f sim_build/cmds.f  /home/claude/SHA256_File_Integrity_Checker/rtl/block_controller.v /home/claude/SHA256_File_Integrity_Checker/rtl/digest_comparator.v /home/claude/SHA256_File_Integrity_Checker/rtl/file_input_controller.v /home/claude/SHA256_File_Integrity_Checker/rtl/message_buffer.v /home/claude/SHA256_File_Integrity_Checker/rtl/sha256_compression_state.v /home/claude/SHA256_File_Integrity_Checker/rtl/sha256_constants_rom.v /home/claude/SHA256_File_Integrity_Checker/rtl/sha256_core.v /home/claude/SHA256_File_Integrity_Checker/rtl/sha256_file_integrity_top.v /home/claude/SHA256_File_Integrity_Checker/rtl/sha256_final_accumulator.v /home/claude/SHA256_File_Integrity_Checker/rtl/sha256_message_schedule.v /home/claude/SHA256_File_Integrity_Checker/rtl/sha256_padding_engine.v /home/claude/SHA256_File_Integrity_Checker/rtl/sha256_round_controller.v /home/claude/SHA256_File_Integrity_Checker/rtl/sha256_round_function.v /home/claude/SHA256_File_Integrity_Checker/rtl/status_controller.v
+rm -f results.xml
+COCOTB_TEST_MODULES=test_sha256_top COCOTB_TESTCASE=  COCOTB_TOPLEVEL=sha256_file_integrity_top TOPLEVEL_LANG=verilog       \
+	 /usr/bin/vvp -m /usr/local/lib/python3.13/dist-packages/cocotb/libs/libcocotbvpi_icarus.so   sim_build/sim.vvp   
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:242  in gpi_load_users                  Loaded entry library: '/usr/local/lib/libpython3.13.so.1.0'
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:233  in gpi_load_users                  Running entry func 'initialize' from loaded library '/usr/local/lib/python3.13/dist-packages/cocotb/simulator.cpython-313-x86_64-linux-gnu.so'
+     -.--ns INFO     pygpi                              ..ib/pygpi/embed.cpp:114  in initialize                      Using Python 3.13.8 interpreter at /usr/local/bin/python3.13
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:74   in gpi_print_registered_impl       GPI: VPI support registered
+     0.00ns INFO     cocotb.initialize                  Seeding Python random module with 1796043367
+     0.00ns INFO     cocotb.initialize                  Initialized cocotb v2.1.0 from /usr/local/lib/python3.13/site-packages/cocotb
+     0.00ns INFO     cocotb.initialize                  Running on Icarus Verilog version 12.0 (stable)
+     0.00ns INFO     cocotb.regression                  Running tests
+     0.00ns INFO     cocotb.regression                  running test_sha256_top.test_nist_vectors (1/8)
+                                                            FIPS 180-2 / NIST CAVP example messages.
+  7560.00ns INFO     cocotb.regression                  test_sha256_top.test_nist_vectors passed
+  7560.00ns INFO     cocotb.regression                  running test_sha256_top.test_padding_boundaries (2/8)
+                                                            Every length where 0x80 or the length field crosses a block boundary.
+113680.00ns INFO     cocotb.regression                  test_sha256_top.test_padding_boundaries passed
+113680.00ns INFO     cocotb.regression                  running test_sha256_top.test_spec_case_and_tamper (3/8)
+                                                            Acceptance test: 256-byte file match, one flipped byte mismatch, back-to-back.
+142910.00ns INFO     cocotb.regression                  test_sha256_top.test_spec_case_and_tamper passed
+142910.00ns INFO     cocotb.regression                  running test_sha256_top.test_random_regression (4/8)
+                                                            Random lengths/contents with heavy TVALID bubbles.
+844810.00ns INFO     cocotb.regression                  test_sha256_top.test_random_regression passed
+844810.00ns INFO     cocotb.regression                  running test_sha256_top.test_large_file (5/8)
+                                                            64 KiB file, continuous stream (exercises ping-pong overlap).
+1542580.00ns INFO     cocotb.regression                  test_sha256_top.test_large_file passed
+1542580.00ns INFO     cocotb.regression                  running test_sha256_top.test_reset_idle_and_mid_transaction (6/8)
+                                                            Reset while idle, while streaming and while the core is compressing.
+1562780.00ns INFO     cocotb.regression                  test_sha256_top.test_reset_idle_and_mid_transaction passed
+1562780.00ns INFO     cocotb.regression                  running test_sha256_top.test_protocol_errors (7/8)
+                                                            Illegal TKEEP=0 beat, start while busy, data before start.
+1572220.01ns INFO     cocotb.regression                  test_sha256_top.test_protocol_errors passed
+1572220.01ns INFO     cocotb.regression                  skipping test_sha256_top.test_length_limit (8/8)
+                                                            Built with a small LEN_W: bytes beyond 2^LEN_W-1 are dropped and flagged.
+1572220.01ns INFO     cocotb.regression                  *************************************************************************************************************
+                                                        ** TEST                                                 STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                        *************************************************************************************************************
+                                                        ** test_sha256_top.test_nist_vectors                     PASS        7560.00           0.07     114965.75  **
+                                                        ** test_sha256_top.test_padding_boundaries               PASS      106120.00           1.03     103412.07  **
+                                                        ** test_sha256_top.test_spec_case_and_tamper             PASS       29230.00           0.30      98626.24  **
+                                                        ** test_sha256_top.test_random_regression                PASS      701900.00           6.08     115384.88  **
+                                                        ** test_sha256_top.test_large_file                       PASS      697770.00           9.36      74586.07  **
+                                                        ** test_sha256_top.test_reset_idle_and_mid_transaction   PASS       20200.00           0.19     104971.27  **
+                                                        ** test_sha256_top.test_protocol_errors                  PASS        9440.00           0.09     104374.82  **
+                                                        ** test_sha256_top.test_length_limit                     SKIP           0.00           0.00          -.--  **
+                                                        *************************************************************************************************************
+                                                        ** TESTS=8 PASS=7 FAIL=0 SKIP=1                                   1572220.01          17.11      91872.16  **
+                                                        *************************************************************************************************************

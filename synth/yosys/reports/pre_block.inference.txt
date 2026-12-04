@@ -1,0 +1,6 @@
+found attribute 'ram_style = block' on memory sha256_file_integrity_top.u_mbuf.g_bram.mem, forced mapping to block RAM
+found attribute 'ram_style = distributed' on memory sha256_file_integrity_top.u_core.u_sched.ring, forced mapping to distributed RAM
+found attribute 'rom_style = block' on memory sha256_file_integrity_top.u_core.u_rom.g_bram.rom, forced mapping to block RAM
+mapping memory sha256_file_integrity_top.u_core.u_rom.g_bram.rom via $__XILINX_BLOCKRAM_SDP_
+mapping memory sha256_file_integrity_top.u_core.u_sched.ring via $__XILINX_LUTRAM_QP_
+mapping memory sha256_file_integrity_top.u_mbuf.g_bram.mem via $__XILINX_BLOCKRAM_SDP_

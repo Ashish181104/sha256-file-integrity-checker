@@ -1,0 +1,13 @@
+# Yosys open-source synthesis for Xilinx 7-series (xc7) - evidence of primitive
+# inference only. Vivado results must be produced with scripts/run_synth.tcl.
+read_verilog -DSYNTHESIS ../../rtl/sha256_constants_rom.v ../../rtl/sha256_message_schedule.v ../../rtl/sha256_round_function.v ../../rtl/sha256_compression_state.v ../../rtl/sha256_final_accumulator.v ../../rtl/sha256_round_controller.v ../../rtl/sha256_core.v ../../rtl/message_buffer.v ../../rtl/block_controller.v ../../rtl/sha256_padding_engine.v ../../rtl/file_input_controller.v ../../rtl/digest_comparator.v ../../rtl/status_controller.v ../../rtl/sha256_file_integrity_top.v
+chparam -set PRECOMPUTE @P@ -set BUF_RAM_STYLE "@B@" -set ROM_STYLE "@R@" sha256_file_integrity_top
+hierarchy -top sha256_file_integrity_top
+proc
+# Vivado maps rom_style="distributed" to a LUT ROM; Yosys 0.33 has no xc7 LUT-ROM
+# library entry for that value, so translate it to Yosys' equivalent ("logic").
+setattr -unset rom_style m:*g_lut.rom
+setattr -set logic_block 1 m:*g_lut.rom
+synth_xilinx -family xc7 -top sha256_file_integrity_top -flatten
+tee -o reports/@OUT@.stat.txt stat
+check -assert
